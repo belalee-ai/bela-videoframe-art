@@ -13,11 +13,13 @@ Do not pass the contact sheet as an image reference. Do not use unlicensed inspi
 ## Tool route
 
 1. Inspect the local selected frame with the image viewer.
-2. Use built-in image generation in `style-transfer` edit mode.
-3. Pass the selected local frame as the referenced image path.
-4. Use one call per requested style or distinct concept.
-5. Inspect the generated output before saving it into the project.
-6. Use CLI/API fallback only when the user explicitly chooses that route.
+2. Check whether the current runtime has an image-generation or image-editing tool that accepts a local reference image.
+3. In Codex, use built-in image generation in `style-transfer` edit mode when available. In Claude Code, use a configured MCP server, plugin, or API only when it supports local-reference editing.
+4. If no compatible tool exists, stop before generation and deliver the selected frame plus the completed prompt scaffold. Record `generation_tool` as `null`, `generation_mode` as `prompt-only-fallback`, `final_image` as `null`, and `status` as `图片生成工具待配置`.
+5. When a compatible tool exists, pass the selected local frame as the referenced image path.
+6. Use one call per requested style or distinct concept.
+7. Inspect the generated output before saving it into the project.
+8. Use CLI/API fallback only when the user explicitly chooses that route.
 
 ## Prompt scaffold
 
@@ -105,3 +107,5 @@ Save a short `run.json`:
 ```
 
 For still mode, set `source_type` to `image`, set `source_video` and `selected_timestamp_seconds` to `null`, and record the preserved original in `source_image`. Private local runs may use absolute paths. Any example committed to a public repository must use relative sample paths and contain no usernames or private directory names.
+
+When generation cannot run, keep the same record shape but use `null` for `generation_tool` and `final_image`, use `prompt-only-fallback` for `generation_mode`, and set `status` to `图片生成工具待配置`. This is a prepared handoff, not a generated result.

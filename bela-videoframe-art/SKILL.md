@@ -60,7 +60,7 @@ Before the first video run in a new environment, run:
 python3 <skill-dir>/scripts/check_environment.py
 ```
 
-Stop if Python is older than 3.9, `ffmpeg` or `ffprobe` is unavailable, or Pillow is unavailable. Frame extraction depends on local executables; image generation additionally depends on a runtime tool that can edit a local reference image.
+Stop if Python is older than 3.9, `ffmpeg` or `ffprobe` is unavailable, or Pillow is unavailable. Frame extraction depends on local executables; image generation additionally depends on a runtime tool that can edit a local reference image. The preprocessing, frame-selection, style-routing, and prompt-building steps are host-neutral and work in both Codex and Claude Code.
 
 - In `video mode`, support any format ffmpeg can decode; MP4 and MOV are the primary tested formats.
 - In `still mode`, accept a clean raster image such as PNG, JPEG, or HEIC when the environment can read it. Inspect the full image, preserve the original file, create `selected-frame.png` only when a project-local working copy is needed, and skip Steps 2–4. If the runtime cannot inspect or edit HEIC directly, convert a project-local working copy to PNG without replacing the original.
@@ -171,7 +171,13 @@ If no style is specified, recommend one primary style and up to two alternatives
 
 ### 7. Generate by editing the source frame
 
-Read [references/generation-contract.md](references/generation-contract.md). Use the built-in image-generation tool by default in edit/style-transfer mode. Inspect the local selected frame with the image viewer, then pass its local path as the sole edit reference. Use CLI/API fallback only after the user explicitly chooses it.
+Read [references/generation-contract.md](references/generation-contract.md). First check whether the current runtime exposes an image-generation or image-editing tool that accepts a local reference image.
+
+- In Codex, use the built-in image-generation tool when it is available, in edit/style-transfer mode.
+- In Claude Code, use a configured MCP server, plugin, or API only when it can accept the local selected frame as an edit reference. Do not assume that plain Claude Code includes this image-editing capability.
+- If no compatible image-editing tool is available, stop after preparing the selected frame, reality analysis, chosen style, ratio, and copyable generation prompt. Mark the run as `图片生成工具待配置`; do not claim that an image was generated.
+
+When generation is available, inspect the local selected frame with the image viewer and pass its local path as the sole edit reference. Use CLI/API fallback only after the user explicitly chooses it.
 
 Generate one concept unless the user asks for exploration. Preserve the reality analysis invariants in every iteration. For a local repair, enter `master-lock`: repeat the locked composition, crop, palette, lighting, subject placement, and identity cues, and change only the named defect.
 
@@ -194,5 +200,5 @@ Temporary candidates and contact sheets may be discarded after the user accepts 
 
 - If ffmpeg or ffprobe is unavailable, stop and report the missing dependency.
 - If Pillow is unavailable, frame extraction can still work, but candidate scoring/contact-sheet generation cannot; report the dependency instead of faking completion.
-- If built-in image generation fails, is unavailable, or cannot edit a local reference image, report that no image was generated. Offer the imagegen CLI fallback only if the user wants it and can provide the required local API setup.
+- If image generation fails, is unavailable, or cannot edit a local reference image, report that no image was generated. Deliver the selected frame and copyable prompt, set the status to `图片生成工具待配置`, and offer a configured MCP/plugin/API route only if the user wants it.
 - If the output loses the recognition anchors, invents people, damages anatomy, preserves so much detail that it reads as a filter, or adds glossy AI polish, reject it and revise the abstraction contract or use a targeted master-lock repair.

@@ -1,19 +1,112 @@
 # Bela VideoFrame Art
 
-Turn one video frame or still image into a traceable art image with a human selection gate.
+把视频里的一帧，或一张现成图片，转成可追溯、可人工确认的艺术图。
 
-这是一个面向 Codex 的中文 Skill。它先从视频中提取可用候选帧，再根据主体轮廓、留白、线条节奏、空间层次和材质，推荐 13 种艺术转译方向。生成前保留人工确认，不会默认替用户决定帧和风格。
+支持 **Codex** 和 **Claude Code**。视频检查、选帧、风格推荐和提示词整理都能在两边运行；最终生图需要当前 AI 工具具备“读取本地参考图并编辑”的能力。
 
-## 它能做什么
+## 先看懂它怎么工作
 
-- 检查 MP4、MOV 及其他 FFmpeg 可解码视频的时长、尺寸、方向、帧率、HDR 信息和音轨。
-- 结合时间覆盖、场景变化和局部清晰度提取 6–16 张候选帧。
-- 生成带编号和时间码的联系表，再人工检查闭眼、模糊、遮挡、字幕和隐私风险。
-- 支持直接上传原图或已导出视频帧。
-- 推荐帧与风格组合，并说明构图改动程度和可见风险。
-- 记录选帧、风格、比例、识别锚点、生成方式和验收状态。
+```mermaid
+flowchart LR
+    A["上传视频或图片"] --> B["AI 检查素材"]
+    B --> C["视频生成候选帧"]
+    C --> D["你确认帧和风格"]
+    B --> D
+    D --> E["确认图片比例"]
+    E --> F{"当前环境能编辑参考图吗？"}
+    F -->|能| G["生成并人工验收"]
+    F -->|不能| H["交付选中帧和完整提示词"]
+```
 
-命令行脚本只负责视频检查和选帧。最终图片需要当前 Codex 环境支持“用本地图片作为参考进行编辑”。如果客户端没有这项能力，Skill 应在选帧后停止，不会假装已经生成。
+它不会默默替你选帧，也不会在缺少生图工具时假装已经生成。
+
+## 3 行装好
+
+下面这条命令默认同时安装到 Codex 和 Claude Code：
+
+```bash
+git clone https://github.com/belalee-ai/bela-videoframe-art.git
+cd bela-videoframe-art
+python3 install.py --target both
+```
+
+Windows 把最后一行改成：
+
+```powershell
+py install.py --target both
+```
+
+这段命令只做一件事：把仓库里的 Skill 文件夹复制到两个工具会读取的位置。
+
+```mermaid
+flowchart TD
+    A["运行 install.py"] --> B{"选择安装目标"}
+    B -->|Codex| C["~/.codex/skills/bela-videoframe-art"]
+    B -->|Claude Code| D["~/.claude/skills/bela-videoframe-art"]
+    B -->|both| C
+    B -->|both| D
+    C --> E["重新打开工具"]
+    D --> E
+```
+
+只装一个工具：
+
+```bash
+# 只装 Codex
+python3 install.py --target codex
+
+# 只装 Claude Code
+python3 install.py --target claude
+```
+
+更新已经装过的版本：
+
+```bash
+python3 install.py --target both --replace
+```
+
+加上 `--replace` 后，旧版本会先改名备份，不会直接删除。
+
+### 安装位置一眼看懂
+
+| 使用方式 | Skill 放在哪里 | 适合谁 |
+| --- | --- | --- |
+| Codex 个人使用 | `~/.codex/skills/bela-videoframe-art` | 自己电脑上的 Codex |
+| Claude Code 个人使用 | `~/.claude/skills/bela-videoframe-art` | 自己电脑上的所有 Claude Code 项目 |
+| Claude Code 项目内使用 | `项目目录/.claude/skills/bela-videoframe-art` | 只想给某个项目或团队使用 |
+
+把 Skill 装进某个 Claude Code 项目：
+
+```bash
+python3 install.py --target claude --claude-project /path/to/your-project
+```
+
+想先看看会装到哪里，不复制文件：
+
+```bash
+python3 install.py --target both --dry-run
+```
+
+## 装好后怎么说
+
+在 Codex 中输入：
+
+```text
+用 $bela-videoframe-art，14 + 视频
+```
+
+在 Claude Code 中输入：
+
+```text
+/bela-videoframe-art 14 + 视频
+```
+
+`14` 的意思是“我不清楚选哪种风格，让 AI 看完素材后推荐”。你也可以直接说：
+
+```text
+05 + 视频
+07 + 图片
+```
 
 ## 效果示例
 
@@ -49,14 +142,35 @@ Turn one video frame or still image into a traceable art image with a human sele
 12. 诗性水墨叙事
 13. 大地色氛围绘画
 
-## 安装
+## Codex 和 Claude 的支持范围
 
-### 1. 准备依赖
+| 能力 | Codex | Claude Code |
+| --- | --- | --- |
+| 读取 `SKILL.md` | 支持 | 支持 |
+| 检查视频、抽帧、做联系表 | 支持 | 支持 |
+| 分析画面并推荐风格 | 支持 | 支持 |
+| 整理参考图生图提示词 | 支持 | 支持 |
+| 直接生成最终艺术图 | 当前环境有本地参考图编辑工具时支持 | 配置了支持本地参考图的 MCP、插件或 API 时支持 |
 
-- Python 3.9+
-- FFmpeg，且 `ffmpeg` 和 `ffprobe` 都能从命令行调用
-- Pillow 9.0+
-- 支持 Skills 和本地参考图编辑的 Codex 环境
+Claude Code 使用的是同一个 `SKILL.md` 和同一套脚本。目录里的 `agents/openai.yaml` 只给 Codex 提供展示信息；Claude Code 不需要它，Skill 主流程仍由 `SKILL.md` 驱动。
+
+如果 Claude Code 没有可用的参考图编辑工具，Skill 会停在这一步：
+
+- 已选好的原尺寸帧；
+- 已确认的艺术风格和比例；
+- 可复制到其他生图工具的完整提示词；
+- 状态写为 `图片生成工具待配置`。
+
+这表示前期准备完成，不表示最终图片已经生成。
+
+Claude Code 的 Skill 路径和调用方式可查看 [Anthropic 官方 Skills 文档](https://code.claude.com/docs/en/slash-commands)。
+
+## 还需要哪些软件
+
+- Python 3.9 或更高版本；
+- FFmpeg，并且命令行能找到 `ffmpeg` 和 `ffprobe`；
+- Pillow 9.0 或更高版本；
+- 如需直接生图，还要有支持本地参考图编辑的工具。
 
 macOS：
 
@@ -79,55 +193,37 @@ Windows 可从 [FFmpeg 官方下载页](https://ffmpeg.org/download.html) 安装
 py -m pip install "Pillow>=9.0"
 ```
 
+检查视频选帧环境：
+
+```bash
+# Codex
+python3 ~/.codex/skills/bela-videoframe-art/scripts/check_environment.py
+
+# Claude Code
+python3 ~/.claude/skills/bela-videoframe-art/scripts/check_environment.py
+```
+
+看到 `"ok": true` 表示视频选帧依赖已经齐全。这个结果不代表当前 AI 工具一定能编辑参考图。
+
 当前完整实测环境为 macOS、Python 3.11、FFmpeg 8.1、Pillow 12.2。Windows 和 Linux 的完整生图链路尚未验证，欢迎提交可复现的 issue。
 
-### 2. 安装 Skill
-
-克隆仓库后，把仓库中的 `bela-videoframe-art` 目录复制到 Codex Skills 目录。
-
-macOS / Linux：
-
-```bash
-git clone https://github.com/belalee-ai/bela-videoframe-art.git
-mkdir -p ~/.codex/skills
-cp -R bela-videoframe-art/bela-videoframe-art ~/.codex/skills/
-```
-
-Windows PowerShell：
-
-```powershell
-git clone https://github.com/belalee-ai/bela-videoframe-art.git
-New-Item -ItemType Directory -Force "$HOME/.codex/skills" | Out-Null
-Copy-Item -Recurse -Force "bela-videoframe-art/bela-videoframe-art" "$HOME/.codex/skills/"
-```
-
-若 Codex 已打开，安装后重新启动一次，让它重新扫描 Skills。
-
-### 3. 检查环境
-
-```bash
-python3 ~/.codex/skills/bela-videoframe-art/scripts/check_environment.py
-```
-
-看到 `"ok": true` 表示视频选帧依赖已经齐全。这个检查不代表客户端一定支持参考图生成；生图能力由运行环境提供。
-
-## 使用教程
+## 一次完整使用流程
 
 ### 路线 A：让 AI 推荐风格
 
-1. 在 Codex 中输入：`用 $bela-videoframe-art，14 + 视频`。
-2. 上传视频，或提供本地视频路径。
-3. Skill 检查视频并生成候选联系表。
-4. 根据画面选择，例如：`选 07，让 AI 帮我选风格`。
-5. 生成前回答图片比例。暂时不选时默认 `1:1`；`3:4` 只在明确确认时使用。
-6. 检查人脸、手、文字、标志、动作和识别锚点，通过后再标记为 `最终图已验收`。
+1. 输入 `14 + 视频`，再上传视频或提供本地路径。
+2. Skill 检查视频并生成带编号、时间码的候选帧联系表。
+3. AI 最多推荐 3 组“帧 + 风格”，并说明构图改动和风险。
+4. 你回复类似 `选 07，让 AI 帮我选风格`。
+5. 生成前确认图片比例；暂时不选时默认 `1:1`，不会照搬视频比例。
+6. 生成后检查人脸、手、文字、标志、动作和识别锚点，再决定是否验收。
 
 ### 路线 B：先选风格
 
-1. 输入：`用 $bela-videoframe-art，05 + 视频`，或 `07 + 图片`。
-2. Skill 保留这个选择，再检查素材是否适合。
-3. 如果适配弱，它会说明可见冲突，但不会擅自更换风格。
-4. 视频模式回复类似 `选 03，沿用风格 05`；图片模式确认素材和风格后，直接进入比例确认。
+1. 输入 `05 + 视频`，或 `07 + 图片`。
+2. Skill 记住这个选择，再检查素材是否合适。
+3. 如果适配较弱，它会说明画面冲突，但不会自己换风格。
+4. 视频模式回复类似 `选 03，沿用风格 05`；图片模式确认素材后进入比例确认。
 
 ### 路线 C：只使用选帧脚本
 
@@ -147,44 +243,42 @@ python3 "$SKILL_DIR/scripts/build_contact_sheet.py" "$WORK_DIR/candidates/candid
 python3 "$SKILL_DIR/scripts/extract_exact_frame.py" "$VIDEO" --time 7.8 --output "$WORK_DIR/selected-frame.png"
 ```
 
-`extract_candidates.py` 要求 `--output-dir` 为空目录，防止新旧候选图混在一起。
+`extract_candidates.py` 要求 `--output-dir` 是空目录，避免新旧候选图混在一起。
 
 ## 输出和状态
 
 一次完整运行最多保留：
 
-- `selected-frame.png`：已确认的原尺寸帧；
-- `art-final.png`：当前已接受的最终图；
-- `run.json`：来源、时间、风格、比例、识别锚点、生成方式和状态。
+- `selected-frame.png`：已经确认的原尺寸帧；
+- `art-final.png`：当前已经接受的最终图；
+- `run.json`：来源、时间、风格、比例、识别锚点、生图方式和状态。
 
-生成成功不等于验收通过，验收通过也不等于已发布。建议使用 `选帧已确认`、`图片已生成待验收`、`最终图已验收` 等明确状态。
+生成成功不等于验收通过，验收通过也不等于已经发布。建议使用 `选帧已确认`、`图片生成工具待配置`、`图片已生成待验收`、`最终图已验收` 等明确状态。
 
 [`examples/run.example.json`](examples/run.example.json) 是一份不含本机用户名和私人路径的公开示例。
 
-## 隐私和发布边界
+## 隐私和公开分享
 
 - 不要把用户原视频、真人脸、聊天界面、二维码、完整 URL、账号信息或客户资料提交到公开仓库。
-- 本地 `run.json` 可以为了追溯性保留绝对路径；公开分享时必须替换成相对示例路径。
-- 人脸、手、文字、商标和文化细节是高风险区，不承诺完美还原身份。
+- 本地 `run.json` 可以保留绝对路径；公开分享时要替换成相对示例路径。
+- 人脸、手、文字、商标和文化细节属于高风险区，不承诺完美还原身份。
 - `马蒂斯式剪纸色域` 是对剪纸机制的方向描述，不要求复刻具体作品。
 
 ## 目录结构
 
 ```text
 .
-├── README.md
-├── examples/
-│   ├── source-atlas.png
-│   ├── result-atlas.png
-│   └── run.example.json
-└── bela-videoframe-art/
+├── README.md                 # 你正在看的教程
+├── install.py               # Codex / Claude Code 安装器
+├── examples/                # 公开示例图和 run.json
+└── bela-videoframe-art/     # 真正被安装的 Skill
     ├── SKILL.md
-    ├── agents/openai.yaml
+    ├── agents/openai.yaml   # Codex 展示信息
     ├── scripts/
     └── references/
 ```
 
-仓库教程和示例放在根目录；真正安装到 Codex 的 `bela-videoframe-art` 目录只保留运行所需内容。
+仓库教程和示例放在根目录；安装器只复制运行所需的 `bela-videoframe-art` 目录。
 
 ## 本地验证
 
@@ -200,9 +294,9 @@ python3 "$SKILL_DIR/scripts/extract_exact_frame.py" "$VIDEO" --time 7.8 --output
 
 ## 增加新风格
 
-1. 在 `references/` 新增 `style-<id>.md`，保持 `North star / Best for / Subject fit / Preserve / Delete and transform / Composition contract / Color and material / Avoid / Quality gate` 结构。
-2. 同步更新 `references/style-index.md`、`references/intake-guide.md` 和 `SKILL.md` 中的风格路由。
-3. 使用同一选中帧做前后测试，确认它改变的是构图语法和材质，不只是换色或加纹理。
+1. 在 `references/` 新增 `style-<id>.md`，保持现有风格文件结构。
+2. 同步更新 `references/style-index.md`、`references/intake-guide.md` 和 `SKILL.md` 的风格路由。
+3. 使用同一选中帧做前后测试，确认改变的是构图语法和材质，不只是换色或加纹理。
 4. 更新 `references/quality-gates.md` 的风格区分检查，再重新运行本地验证。
 
 ## 已知边界
@@ -214,4 +308,4 @@ python3 "$SKILL_DIR/scripts/extract_exact_frame.py" "$VIDEO" --time 7.8 --output
 
 ## License
 
-此发布包尚未添加开源协议。公开上传前，需要由仓库所有者决定代码 / Skill 文本和示例图的许可方式。
+此发布包尚未添加开源协议。仓库可以公开查看，但如果希望别人可以明确地复制、修改和再发布，需要由仓库所有者选择并添加许可协议。
