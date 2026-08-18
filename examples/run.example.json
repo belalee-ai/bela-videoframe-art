@@ -1,0 +1,21 @@
+{
+  "source_type": "video",
+  "source_video": "examples/demo-video.mov",
+  "source_image": null,
+  "selected_timestamp_seconds": 7.8,
+  "selected_frame": "examples/selected-frame.png",
+  "style": "torn-paper-collage",
+  "aspect_ratio": "1:1",
+  "composition_change": "medium",
+  "recognition_anchors": ["blue arch", "cyclist", "stairs", "rose-colored building"],
+  "reality_analysis": {
+    "subject_type": "mixed",
+    "hero": "cyclist moving through a layered alley",
+    "risks": ["small face"]
+  },
+  "concept": "Translate the real spatial layers into torn paper fragments while keeping the cyclist and route traceable.",
+  "generation_tool": "built-in-imagegen",
+  "generation_mode": "built-in-imagegen-edit",
+  "final_image": "examples/art-final.png",
+  "status": "最终图已验收"
+}
