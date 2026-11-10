@@ -1,3 +1,8 @@
+<!-- bela-skills-migration -->
+> 本仓库的相关 Skill 已收录到 [Bela Skills](https://github.com/belalee-ai/bela-skills)。推荐用 `npx skills add belalee-ai/bela-skills` 安装。
+>
+> 合集入口为 [`bela-videoframe-art`](https://github.com/belalee-ai/bela-skills/tree/main/bela-videoframe-art)。当前仓库保留旧版文档、链接和提交历史。
+
 # Bela VideoFrame Art
 
 把视频里的一帧，或一张现成图片，转成可追溯、可人工确认的艺术图。
