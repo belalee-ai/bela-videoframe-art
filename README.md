@@ -1,13 +1,17 @@
+<p align="center">
+  <strong>简体中文</strong> · <a href="./README.en.md">English</a>
+</p>
+
 <!-- bela-skills-migration -->
-> 本仓库的相关 Skill 已收录到 [Bela Skills](https://github.com/belalee-ai/bela-skills)。推荐用 `npx skills add belalee-ai/bela-skills` 安装。
+> **最新维护入口**：本 Skill 已收录至 [Bela Skills](https://github.com/belalee-ai/bela-skills) 统一维护，推荐使用 `npx skills add belalee-ai/bela-skills --skill bela-videoframe-art` 一键安装。
 >
-> 合集入口为 [`bela-videoframe-art`](https://github.com/belalee-ai/bela-skills/tree/main/bela-videoframe-art)。当前仓库保留旧版文档、链接和提交历史。
+> 合集直达目录：[`skills/bela-videoframe-art`](https://github.com/belalee-ai/bela-skills/tree/main/skills/bela-videoframe-art)。本独立仓库保留完整示例图、旧版安装器与提交历史。
 
-# Bela VideoFrame Art
+# Bela VideoFrame Art · 视频帧艺术化
 
-把视频里的一帧，或一张现成图片，转成可追溯、可人工确认的艺术图。
+把视频里的一帧，或一张现成图片，转成**可追溯原帧、经人工确认风格**的编辑部级艺术图。
 
-支持 **Codex** 和 **Claude Code**。视频检查、选帧、风格推荐和提示词整理都能在两边运行；最终生图需要当前 AI 工具具备“读取本地参考图并编辑”的能力。
+支持 **Claude Code、Codex、Cursor、Antigravity、Gemini CLI** 等主流支持 Skill 的 Agent。视频探测、智能抽帧、风格推荐与提示词整理可在本地直接运行；最终出图需要当前 Agent 具备「读取本地参考图并编辑」的能力。
 
 ## 先看懂它怎么工作
 
@@ -25,7 +29,25 @@ flowchart LR
 
 它不会默默替你选帧，也不会在缺少生图工具时假装已经生成。
 
-## 3 行装好
+## 快速安装
+
+### 方式一：Skills CLI 一键安装（推荐）
+
+```bash
+npx skills add belalee-ai/bela-skills --skill bela-videoframe-art
+```
+
+### 方式二：一句话让 AI 助手帮你安装
+把下面这段发给支持终端的 AI 助手（Claude Code、Codex、Cursor、Antigravity、Gemini CLI 等）：
+
+```text
+请从 https://github.com/belalee-ai/bela-skills 安装 bela-videoframe-art Skill 到当前项目
+（优先运行 npx skills add belalee-ai/bela-skills --skill bela-videoframe-art），
+装好后帮我运行 scripts/check_environment.py 检查 Python、FFmpeg 和 Pillow 是否就绪。
+```
+
+<details>
+<summary><strong>方式三：使用本独立仓库自带的 Python 安装脚本（离线 / 手动备用）</strong></summary>
 
 下面这条命令默认同时安装到 Codex 和 Claude Code：
 
@@ -91,6 +113,8 @@ python3 install.py --target claude --claude-project /path/to/your-project
 ```bash
 python3 install.py --target both --dry-run
 ```
+
+</details>
 
 ## 装好后怎么说
 
@@ -310,6 +334,12 @@ python3 "$SKILL_DIR/scripts/extract_exact_frame.py" "$VIDEO" --time 7.8 --output
 - 10 分钟以上的视频不做全片场景变化扫描，只保留时间覆盖选点。
 - HDR 视频会被检测，但当前脚本不做自动色调映射；候选图可能偏灰或过曝。
 - 自动重新构图时，小脸、手部、小字和完整商标仍可能失真。
+
+## 更新记录
+
+- **2026-12-14**：新增英文版 [README.en.md](./README.en.md) 与顶部语言切换，升级为 `npx skills add` 与 AI 一句话安装首选，修复指向 `bela-skills/skills/bela-videoframe-art` 的合集入口。
+- **2026-11-10**：接入 [Bela Skills](https://github.com/belalee-ai/bela-skills) 统一合集分发。
+- **2026-08-18**：新增可视安装脚本与 Claude Code / Codex 双端支持及 13 种艺术风格图谱。
 
 ## License
 
